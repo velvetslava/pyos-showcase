@@ -1,0 +1,72 @@
+# Credentials and secrets
+.env
+.env.*
+*.env
+credentials/
+.credentials/
+*_token.json
+*_session.*
+*.session
+
+# API keys and tokens
+**/api_key*
+**/secret*
+**/token*
+
+# Personal data
+journal*.md
+diary*.md
+personal/
+private/
+
+# Health data (raw)
+health_data/
+health_*.json
+wearable_*.json
+
+# Messaging data
+messaging.db
+messaging_*.db
+*.session
+chat_export/
+
+# Task management snapshots (may contain personal tasks)
+*_snapshot*.md
+task_snapshot*.md
+
+# Calendar/email data
+morning_data.md
+calendar_*.json
+email_*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+venv_*/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.DS_Store
+._*
+
+# Research outputs (may contain sensitive queries)
+research/
+
+# Daily focus (contains personal priorities)
+daily_focus.md
+outputs/

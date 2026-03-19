@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PYOS -- Executive Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+
+  :root {
+    --bg: #FDF6EC;
+    --bg-card: #FFFFFF;
+    --bg-accent: #F5EDE0;
+    --text: #1A1A1A;
+    --text-secondary: #6B6B6B;
+    --gold: #C4956A;
+    --gold-light: #E8D5C0;
+    --green: #4A7C59;
+    --green-light: #E8F0EA;
+    --red: #B85C5C;
+    --red-light: #F5E0E0;
+    --yellow: #C49A2A;
+    --yellow-light: #FDF3D8;
+    --blue: #4A6FA5;
+    --blue-light: #E0E8F5;
+    --border: #E5DDD0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+  }
+
+  .dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .header h1 {
+    font-family: 'Newsreader', serif;
+    font-weight: 400;
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+  }
+
+  .header .date {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 300;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--bg-accent);
+  }
+
+  .card-header h2 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+
+  .metric {
+    font-family: 'Newsreader', serif;
+    font-size: 2.2rem;
+    font-weight: 300;
+    line-height: 1.1;
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+  }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--bg-accent);
+  }
+
+  .metric-row:last-child { border-bottom: none; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .status-green { background: var(--green-light); color: var(--green); }
+  .status-yellow { background: var(--yellow-light); color: var(--yellow); }
+  .status-red { background: var(--red-light); color: var(--red); }
+  .status-blue { background: var(--blue-light); color: var(--blue); }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--bg-accent);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .wide { grid-column: span 2; }
+
+  .task-list { list-style: none; }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--bg-accent);
+    font-size: 0.85rem;
+  }
+
+  .task-item:last-child { border-bottom: none; }
+
+  .task-priority {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .p1 { background: var(--red); }
+  .p2 { background: var(--yellow); }
+  .p3 { background: var(--blue); }
+
+  .task-domain {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    background: var(--bg-accent);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .diagnosis {
+    font-family: 'Newsreader', serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .lever {
+    background: var(--bg-accent);
+    border-left: 3px solid var(--gold);
+    padding: 0.75rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .event-time {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    min-width: 5rem;
+    flex-shrink: 0;
+  }
+
+  .event-title {
+    font-size: 0.85rem;
+  }
+
+  .section-divider {
+    height: 1px;
+    background: var(--gold-light);
+    margin: 2rem 0;
+  }
+
+  .footer {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media print {
+    body { padding: 1rem; }
+    .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    .wide { grid-column: span 1; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <div class="header">
+    <h1>PYOS Daily Briefing</h1>
+    <span class="date">Wednesday, March 19, 2026 -- 08:15</span>
+  </div>
+
+  <!-- Health Metrics Row -->
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">
+        <h2>Recovery</h2>
+        <span class="status-badge status-green">green</span>
+      </div>
+      <div class="metric" style="color: var(--green);">78%</div>
+      <div class="metric-label">Resting HR: 52 bpm | HRV: 68 ms</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Sleep</h2>
+        <span class="status-badge status-green">good</span>
+      </div>
+      <div class="metric">7.4h</div>
+      <div class="metric-label">Sleep performance: 84%</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 84%; background: var(--green);"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Strain</h2>
+        <span class="status-badge status-yellow">moderate</span>
+      </div>
+      <div class="metric">11.2</div>
+      <div class="metric-label">Avg HR: 74 bpm | Yesterday's load</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Task Load</h2>
+        <span class="status-badge status-yellow">3 overdue</span>
+      </div>
+      <div class="metric-row">
+        <span>Total active</span>
+        <span style="font-weight: 600;">34</span>
+      </div>
+      <div class="metric-row">
+        <span>Due today</span>
+        <span style="font-weight: 600;">5</span>
+      </div>
+      <div class="metric-row">
+        <span>Overdue</span>
+        <span style="font-weight: 600; color: var(--red);">3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnosis + Calendar Row -->
+  <div class="grid">
+    <div class="card wide">
+      <div class="card-header">
+        <h2>Day Diagnosis</h2>
+        <span class="status-badge status-blue">full capacity</span>
+      </div>
+      <p class="diagnosis">
+        Recovery is green but yesterday's strain was moderate -- you have capacity
+        but not unlimited. The three overdue items in the income domain aren't
+        forgetfulness: they've been sitting for 4 days while you organized the
+        knowledge base. The organizing felt productive but it's displacement
+        activity. The lever is in the uncomfortable call you keep moving to
+        tomorrow.
+      </p>
+      <div class="lever">
+        <strong>Lever:</strong> Complete the outreach sequence (45 min, high impact,
+        blocks 2 downstream tasks). Do it before the 11:00 call, not after.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Today's Calendar</h2>
+      </div>
+      <div class="task-item">
+        <span class="event-time">09:00-09:30</span>
+        <span class="event-title">Team sync</span>
+      </div>
+      <div class="task-item">
+        <span class="event-time">11:00-11:45</span>
+        <span class="event-title">Strategy review</span>
+      </div>
+      <div class="task-item">
+        <span class="event-time">14:00-14:30</span>
+        <span class="event-title">1:1 check-in</span>
+      </div>
+      <div class="task-item">
+        <span class="event-time">16:00-17:00</span>
+        <span class="event-title">Deep work block</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Priority Tasks -->
+  <div class="grid">
+    <div class="card wide">
+      <div class="card-header">
+        <h2>Do Today</h2>
+      </div>
+      <ul class="task-list">
+        <li class="task-item">
+          <span class="task-priority p1"></span>
+          <span>Complete outreach sequence -- 3 contacts remaining</span>
+          <span class="task-domain">Income</span>
+        </li>
+        <li class="task-item">
+          <span class="task-priority p1"></span>
+          <span>Review and send proposal draft</span>
+          <span class="task-domain">Income</span>
+        </li>
+        <li class="task-item">
+          <span class="task-priority p2"></span>
+          <span>Schedule appointment (overdue 2 days)</span>
+          <span class="task-domain">Health</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Don't Touch Today</h2>
+      </div>
+      <ul class="task-list">
+        <li class="task-item">
+          <span class="task-priority p3"></span>
+          <span>Reorganize project folder structure</span>
+          <span class="task-domain">Admin</span>
+        </li>
+        <li class="task-item">
+          <span class="task-priority p3"></span>
+          <span>Research new tools for workflow</span>
+          <span class="task-domain">Admin</span>
+        </li>
+      </ul>
+      <div class="lever" style="margin-top: 1rem; border-left-color: var(--red);">
+        Both are comfort zone tasks. The real work is above.
+      </div>
+    </div>
+  </div>
+
+  <!-- Domain Overview -->
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">
+        <h2>Domains</h2>
+      </div>
+      <div class="metric-row">
+        <span>Income</span>
+        <span class="status-badge status-red">critical</span>
+      </div>
+      <div class="metric-row">
+        <span>Health</span>
+        <span class="status-badge status-green">stable</span>
+      </div>
+      <div class="metric-row">
+        <span>Family</span>
+        <span class="status-badge status-green">stable</span>
+      </div>
+      <div class="metric-row">
+        <span>Life Admin</span>
+        <span class="status-badge status-yellow">2 pending</span>
+      </div>
+      <div class="metric-row">
+        <span>Growth</span>
+        <span class="status-badge status-blue">paused</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Email (Unread)</h2>
+      </div>
+      <div class="task-item">
+        <span class="event-time" style="min-width: auto;">Account 1</span>
+        <span class="event-title">3 unread (1 requires response)</span>
+      </div>
+      <div class="task-item">
+        <span class="event-time" style="min-width: auto;">Account 2</span>
+        <span class="event-title">1 unread (notification only)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Overdue (Triage)</h2>
+      </div>
+      <ul class="task-list">
+        <li class="task-item">
+          <span class="task-priority p1"></span>
+          <span>Follow up on pending request (3 days)</span>
+          <span class="task-domain">Income</span>
+        </li>
+        <li class="task-item">
+          <span class="task-priority p2"></span>
+          <span>Submit form -- deadline was Monday</span>
+          <span class="task-domain">Admin</span>
+        </li>
+        <li class="task-item">
+          <span class="task-priority p2"></span>
+          <span>Book appointment</span>
+          <span class="task-domain">Health</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    PYOS -- Personal Operating System | Data pulled at 08:12 | All data is sample/demo
+  </div>
+
+</div>
+
+</body>
+</html>
